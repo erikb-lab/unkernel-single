@@ -125,7 +125,9 @@ function glWasm(): Plugin {
 		enforce: "pre",
 		transform(code, id) {
 			if (id.endsWith("web/src/config.ts"))
-				return code.replace("(u.origin === location.origin ?", "(u.protocol !== \"blob:\" && u.origin === location.origin ?");
+				// blob: URLs keep their scheme; and no fetch() routes to the project's mirror (it refuses other origins): apt etc. go through Wisp. ?routes=1 turns them back on.
+				return code.replace("(u.origin === location.origin ?", "(u.protocol !== \"blob:\" && u.origin === location.origin ?")
+					.replace('routes: url.get("routes") === "0" ? null : { ...DEFAULT_ROUTES }', 'routes: url.get("routes") === "1" ? { ...DEFAULT_ROUTES } : null');
 			if (!id.endsWith("web/src/sdk.ts")) return null;
 			return code
 				.replace('import { glUrl, kernelSmpUrl', 'import { glWasmUrl, glUrl, kernelSmpUrl')
