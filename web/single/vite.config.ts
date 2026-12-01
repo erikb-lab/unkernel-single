@@ -215,7 +215,7 @@ export default defineConfig({
 		__KW_BUILD__: JSON.stringify({ linux: page.linux, kernel: page.tag, commit, date }),
 		__KW_WISP__: JSON.stringify((process.env.KW_WISP ?? "").split(",").map((s) => s.trim()).filter(Boolean)),
 	},
-	worker: { format: "es", rollupOptions: { output: { codeSplitting: false } } },
+	worker: { format: "es", plugins: () => [inlineWorkers()], rollupOptions: { output: { codeSplitting: false } } },
 	build: {
 		target: "esnext",
 		minify: process.env.KW_MIN === "0" ? false : "oxc",
