@@ -1,0 +1,27 @@
+# Render Blueprint: the single-file unkernel page (static site, with the isolation headers SMP needs)
+# and the Wisp proxy that gives the guest internet. New > Blueprint > pick this repo.
+services:
+  - type: web
+    name: unkernel-wisp-erikb
+    runtime: node
+    plan: free
+    rootDir: web/single/wisp-server
+    buildCommand: npm install
+    startCommand: node server.js
+  - type: web
+    name: unkernel-erikb
+    runtime: static
+    buildCommand: bash web/single/build.sh
+    staticPublishPath: web/single/dist
+    envVars:
+      - key: KW_WISP
+        value: wss://unkernel-wisp-erikb.onrender.com/
+      - key: NODE_VERSION
+        value: "22"
+    headers:
+      - path: /*
+        name: Cross-Origin-Opener-Policy
+        value: same-origin
+      - path: /*
+        name: Cross-Origin-Embedder-Policy
+        value: require-corp
